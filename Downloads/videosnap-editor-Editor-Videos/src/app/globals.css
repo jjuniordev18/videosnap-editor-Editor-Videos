@@ -1,0 +1,139 @@
+@import "tailwindcss";
+
+:root {
+  --background: #0f0f0f;
+  --foreground: #ffffff;
+  --card: #141414;
+  --card-foreground: #ffffff;
+  --popover: #141414;
+  --popover-foreground: #ffffff;
+  --primary: #10b981;
+  --primary-foreground: #ffffff;
+  --secondary: #1a1a1a;
+  --secondary-foreground: #ffffff;
+  --muted: #1a1a1a;
+  --muted-foreground: #9ca3af;
+  --accent: #1a1a1a;
+  --accent-foreground: #ffffff;
+  --destructive: #ef4444;
+  --border: #2a2a2a;
+  --input: #2a2a2a;
+  --ring: #10b981;
+  --slider-track: #3a3a3a;
+  --slider-range: #10b981;
+  --slider-thumb: #ffffff;
+}
+
+.light {
+  --background: #ffffff;
+  --foreground: #0f0f0f;
+  --card: #f5f5f5;
+  --card-foreground: #0f0f0f;
+  --popover: #ffffff;
+  --popover-foreground: #0f0f0f;
+  --secondary: #e5e5e5;
+  --secondary-foreground: #0f0f0f;
+  --muted: #e5e5e5;
+  --muted-foreground: #6b7280;
+  --accent: #e5e5e5;
+  --accent-foreground: #0f0f0f;
+  --border: #d1d5db;
+  --input: #d1d5db;
+  --slider-track: #d1d5db;
+  --slider-range: #10b981;
+  --slider-thumb: #ffffff;
+}
+
+.professional {
+  --background: #1a1a2e;
+  --foreground: #e8e8e8;
+  --card: #16213e;
+  --card-foreground: #e8e8e8;
+  --secondary: #0f3460;
+  --secondary-foreground: #e8e8e8;
+  --muted: #0f3460;
+  --muted-foreground: #a0a0a0;
+  --border: #2a2a4a;
+  --input: #2a2a4a;
+  --accent: #1e3a5f;
+}
+
+.creative {
+  --background: #2d1b4e;
+  --foreground: #ffffff;
+  --card: #3d2b5e;
+  --card-foreground: #ffffff;
+  --secondary: #4c1d95;
+  --secondary-foreground: #ffffff;
+  --muted: #4c1d95;
+  --muted-foreground: #c4b5fd;
+  --border: #5b21b6;
+  --input: #5b21b6;
+  --accent: #5b21b6;
+}
+
+.nature {
+  --background: #1a2f1a;
+  --foreground: #e8f5e8;
+  --card: #243324;
+  --card-foreground: #e8f5e8;
+  --secondary: #1b5e20;
+  --secondary-foreground: #e8f5e8;
+  --muted: #1b5e20;
+  --muted-foreground: #81c784;
+  --border: #2e4a2e;
+  --input: #2e4a2e;
+  --accent: #2e4a2e;
+}
+
+.sunset {
+  --background: #1a0f0f;
+  --foreground: #fff5f0;
+  --card: #2d1810;
+  --card-foreground: #fff5f0;
+  --secondary: #7c2d12;
+  --secondary-foreground: #fff5f0;
+  --muted: #7c2d12;
+  --muted-foreground: #fdba74;
+  --border: #431407;
+  --input: #431407;
+  --accent: #3d2317;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: system-ui, -apple-system, sans-serif;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--slider-track);
+  border-radius: 3px;
+}
+
+input[type="color"] {
+  -webkit-appearance: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+}
+
+input[type="color"]::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+
+input[type="color"]::-webkit-color-swatch {
+  border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 4px;
+}
