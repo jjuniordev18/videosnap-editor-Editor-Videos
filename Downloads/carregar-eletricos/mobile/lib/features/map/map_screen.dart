@@ -188,7 +188,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
         fullscreenDialog: true,
         builder: (_) => SearchScreen(
           onSelected: (position, label) {
-            _mapController.move(position, 14);
+            if (_mapReady) _mapController.move(position, 14);
             _currentPosition = position;
             _loadStations();
           },
@@ -340,7 +340,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                       _buildMapButton(
                         icon: Icons.my_location,
                         onTap: () {
-                          if (_currentPosition != null) {
+                          if (_currentPosition != null && _mapReady) {
                             _mapController.move(
                               _currentPosition!,
                               AppConstants.defaultZoom,
@@ -368,6 +368,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
   }
 
   List<Marker> _buildMarkers(List<Station> stations) {
+    if (!_mapReady) return _buildClusterMarkers(stations);
     final zoom = _mapController.camera.zoom;
 
     if (zoom < AppConstants.clusterZoomThreshold) {
@@ -434,7 +435,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
         height: 44,
         child: GestureDetector(
           onTap: () {
-            _mapController.move(cluster.center, 14);
+            if (_mapReady) _mapController.move(cluster.center, 14);
           },
           child: Container(
             decoration: BoxDecoration(
