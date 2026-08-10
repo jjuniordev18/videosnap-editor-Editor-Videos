@@ -1,4 +1,4 @@
-import { IsOptional, IsString, IsNumber, Min, Max, IsIn } from "class-validator";
+import { IsOptional, IsString, IsNumber, Min, Max } from "class-validator";
 import { Type } from "class-transformer";
 
 export class QueryReportDto {

@@ -1,11 +1,9 @@
 import {
   IsString,
-  IsNumber,
   IsBoolean,
   IsOptional,
-  Min,
-  Max,
   MinLength,
+  MaxLength,
   IsLatitude,
   IsLongitude,
 } from "class-validator";

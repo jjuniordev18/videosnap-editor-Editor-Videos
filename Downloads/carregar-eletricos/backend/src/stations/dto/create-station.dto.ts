@@ -6,6 +6,7 @@ import {
   Min,
   Max,
   MinLength,
+  MaxLength,
   IsLatitude,
   IsLongitude,
   ValidateNested,
