@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: chargemap-api
+    runtime: docker
+    dockerfilePath: Dockerfile
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 3000
+    healthCheckPath: /api/v1/stations?limit=1
+    autoDeploy: true

@@ -1,0 +1,39 @@
+name: ETL - Importar Estacoes (Semanal)
+
+on:
+  schedule:
+    - cron: '0 3 * * 1'
+  workflow_dispatch:
+
+jobs:
+  import:
+    name: Importar Open Charge Map
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+
+      - run: npm ci
+      - run: npx prisma generate
+
+      - name: Rodar importacao
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: npx ts-node scripts/import-data.ts
+
+      - name: Notificar resultado
+        if: success()
+        run: echo "ETL concluido com sucesso!"
+
+      - name: Notificar erro
+        if: failure()
+        run: echo "ETL falhou!" && exit 1
