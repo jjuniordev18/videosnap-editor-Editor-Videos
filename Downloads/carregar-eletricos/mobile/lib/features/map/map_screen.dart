@@ -30,6 +30,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
   final _cache = CacheService();
   LatLng? _currentPosition;
   bool _isLoading = true;
+  bool _mapReady = false;
   String? _error;
   bool _isOffline = false;
   Timer? _debounce;
@@ -37,6 +38,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
   @override
   void initState() {
     super.initState();
+    _cache.init();
     _initLocation();
   }
 
@@ -44,6 +46,13 @@ class _MapScreenState extends ConsumerState<MapScreen> {
   void dispose() {
     _debounce?.cancel();
     super.dispose();
+  }
+
+  void _onMapReady() {
+    _mapReady = true;
+    if (_currentPosition != null) {
+      _mapController.move(_currentPosition!, AppConstants.defaultZoom);
+    }
   }
 
   Future<void> _initLocation() async {
@@ -78,12 +87,8 @@ class _MapScreenState extends ConsumerState<MapScreen> {
       _isLoading = false;
     });
 
-    if (location != null) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) {
-          _mapController.move(location, AppConstants.defaultZoom);
-        }
-      });
+    if (location != null && _mapReady) {
+      _mapController.move(location, AppConstants.defaultZoom);
     }
     _loadStations();
   }
@@ -217,6 +222,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                         _loadStations();
                       });
                     },
+                    onMapReady: _onMapReady,
                   ),
                   children: [
                     TileLayer(
@@ -405,7 +411,6 @@ class _MapScreenState extends ConsumerState<MapScreen> {
         }
       }
 
-      // Recalcular centro como media de todas as estacoes
       if (cluster.stations.length > 1) {
         final avgLat = cluster.stations
             .map((s) => s.latitude)

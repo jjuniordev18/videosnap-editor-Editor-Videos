@@ -7,12 +7,26 @@ class CacheService {
   static const _settingsBox = 'app_settings';
   static const _favoritesKey = 'favorites';
 
-  late Box _stations;
-  late Box _settings;
+  Box? _stationsBoxRef;
+  Box? _settingsBoxRef;
+
+  Box get _stations {
+    if (_stationsBoxRef == null || !_stationsBoxRef!.isOpen) {
+      _stationsBoxRef = Hive.box(_stationsBox);
+    }
+    return _stationsBoxRef!;
+  }
+
+  Box get _settings {
+    if (_settingsBoxRef == null || !_settingsBoxRef!.isOpen) {
+      _settingsBoxRef = Hive.box(_settingsBox);
+    }
+    return _settingsBoxRef!;
+  }
 
   Future<void> init() async {
-    _stations = await Hive.openBox(_stationsBox);
-    _settings = await Hive.openBox(_settingsBox);
+    _stationsBoxRef = await Hive.openBox(_stationsBox);
+    _settingsBoxRef = await Hive.openBox(_settingsBox);
   }
 
   // Estacoes
@@ -56,6 +70,7 @@ class CacheService {
   }
 
   List<Station>? getCachedStations() {
+    if (!_stations.isOpen) return null;
     final data = _stations.get('all');
     if (data == null) return null;
 
@@ -68,6 +83,7 @@ class CacheService {
   }
 
   DateTime? getCacheTimestamp() {
+    if (!_stations.isOpen) return null;
     final ts = _stations.get('timestamp');
     if (ts == null) return null;
     return DateTime.tryParse(ts as String);
@@ -81,6 +97,7 @@ class CacheService {
 
   // Favoritos
   List<String> getFavoriteIds() {
+    if (!_settings.isOpen) return [];
     final data = _settings.get(_favoritesKey);
     if (data == null) return [];
     return List<String>.from(jsonDecode(data as String));
@@ -102,6 +119,7 @@ class CacheService {
 
   // Onboarding
   bool hasSeenOnboarding() {
+    if (!_settings.isOpen) return false;
     return _settings.get('onboarding_seen', defaultValue: false) == true;
   }
 
