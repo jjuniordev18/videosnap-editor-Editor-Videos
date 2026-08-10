@@ -13,7 +13,8 @@
     "test:cov": "jest --coverage",
     "prisma:generate": "prisma generate",
     "prisma:migrate": "prisma migrate dev",
-    "prisma:seed": "ts-node prisma/seed.ts"
+    "prisma:seed": "ts-node prisma/seed.ts",
+    "import": "ts-node scripts/import-data.ts"
   },
   "dependencies": {
     "@nestjs/common": "^10.3.0",
