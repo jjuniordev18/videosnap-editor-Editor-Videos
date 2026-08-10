@@ -1,0 +1,126 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model ChargingStation {
+  id             String     @id @default(uuid()) @db.Uuid
+  nome           String
+  endereco       String
+  cidade         String
+  estado         String
+  cep            String
+  latitude       Float
+  longitude      Float
+  tipoLocal      String     @map("tipo_local")
+  acesso         String
+  horarioFunc    String     @map("horario_func")
+  status         String     @default("ativa")
+  fonteDado      String     @map("fonte_dado")
+  verificado     Boolean    @default(false)
+  deletadoEm     DateTime?  @map("deletado_em")
+  criadoEm       DateTime   @default(now()) @map("criado_em")
+  atualizadoEm   DateTime   @updatedAt @map("atualizado_em")
+
+  operadorId     String?    @map("operador_id") @db.Uuid
+  operador       Operator?  @relation(fields: [operadorId], references: [id])
+
+  connectors     Connector[]
+  reviews        Review[]
+  reports        Report[]
+
+  @@index([latitude, longitude])
+  @@index([cidade, estado])
+  @@map("charging_stations")
+}
+
+model Connector {
+  id            String   @id @default(uuid()) @db.Uuid
+  tipoConector  String   @map("tipo_conector")
+  potenciaKw    Float    @map("potencia_kw")
+  quantidade    Int      @default(1)
+  pago          Boolean  @default(false)
+  precoKwh      Float?   @map("preco_kwh")
+
+  stationId     String   @map("station_id") @db.Uuid
+  station       ChargingStation @relation(fields: [stationId], references: [id], onDelete: Cascade)
+
+  @@map("connectors")
+}
+
+model Operator {
+  id        String   @id @default(uuid()) @db.Uuid
+  nome      String
+  website   String?
+  telefone  String?
+  logoUrl   String?  @map("logo_url")
+
+  stations  ChargingStation[]
+
+  @@map("operators")
+}
+
+model User {
+  id        String   @id @default(uuid()) @db.Uuid
+  nome      String
+  email     String   @unique
+  senhaHash String   @map("senha_hash")
+  telefone  String?
+  tipo      String   @default("comum")
+  criadoEm  DateTime @default(now()) @map("criado_em")
+
+  reviews        Review[]
+  reports        Report[]
+  refreshTokens  RefreshToken[]
+
+  @@map("users")
+}
+
+model Review {
+  id         String   @id @default(uuid()) @db.Uuid
+  nota       Int
+  comentario String?
+  fotoUrls   String[] @map("foto_urls")
+  criadoEm   DateTime @default(now()) @map("criado_em")
+
+  stationId  String   @map("station_id") @db.Uuid
+  station    ChargingStation @relation(fields: [stationId], references: [id], onDelete: Cascade)
+
+  userId     String   @map("user_id") @db.Uuid
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([stationId, userId])
+  @@map("reviews")
+}
+
+model Report {
+  id         String   @id @default(uuid()) @db.Uuid
+  tipo       String
+  descricao  String?
+  status     String   @default("pendente")
+  criadoEm   DateTime @default(now()) @map("criado_em")
+
+  stationId  String   @map("station_id") @db.Uuid
+  station    ChargingStation @relation(fields: [stationId], references: [id], onDelete: Cascade)
+
+  userId     String   @map("user_id") @db.Uuid
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("reports")
+}
+
+model RefreshToken {
+  id        String   @id @default(uuid()) @db.Uuid
+  token     String   @unique
+  expiresAt DateTime @map("expires_at")
+  criadoEm  DateTime @default(now()) @map("criado_em")
+
+  userId    String   @map("user_id") @db.Uuid
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("refresh_tokens")
+}
