@@ -26,6 +26,8 @@ class _FavoritesScreenState extends ConsumerState<FavoritesScreen> {
 
   Future<void> _loadFavorites() async {
     await _cache.init();
+    if (!mounted) return;
+
     final favoriteIds = _cache.getFavoriteIds();
     final allStations = _cache.getCachedStations() ?? [];
 

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'core/constants.dart';
@@ -10,8 +11,6 @@ import 'features/map/map_screen.dart';
 import 'features/favorites/favorites_screen.dart';
 import 'features/profile/profile_screen.dart';
 import 'features/lgpd/consent_dialog.dart';
-
-final cacheServiceProvider = Provider<CacheService>((ref) => CacheService());
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -83,10 +82,10 @@ class _ConsentGateState extends ConsumerState<ConsentGate> {
 
   Future<void> _checkConsent() async {
     final accepted = await ConsentDialog.showIfNeeded(context, ref);
-    if (accepted && mounted) {
+    if (!accepted && mounted) {
+      SystemNavigator.pop();
+    } else if (accepted && mounted) {
       setState(() => _consentChecked = true);
-    } else if (!accepted && mounted) {
-      Navigator.of(context).pop();
     }
   }
 
@@ -121,7 +120,7 @@ class _OnboardingGateState extends State<OnboardingGate> {
 
   Future<void> _init() async {
     await _cache.init();
-    if (_cache.hasSeenOnboarding()) {
+    if (mounted && _cache.hasSeenOnboarding()) {
       setState(() => _onboardingDone = true);
     }
   }

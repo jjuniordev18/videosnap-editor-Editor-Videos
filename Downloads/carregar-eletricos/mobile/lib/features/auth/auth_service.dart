@@ -50,11 +50,12 @@ class AuthState {
     UserModel? user,
     bool? isLoading,
     String? error,
+    bool clearError = false,
   }) {
     return AuthState(
       user: user ?? this.user,
       isLoading: isLoading ?? this.isLoading,
-      error: error,
+      error: clearError ? null : (error ?? this.error),
     );
   }
 }
@@ -86,7 +87,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
     required String email,
     required String senha,
   }) async {
-    state = state.copyWith(isLoading: true, error: null);
+    state = state.copyWith(isLoading: true, clearError: true);
     try {
       final response = await _api.post(
         '/auth/register',
@@ -108,7 +109,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
     required String email,
     required String senha,
   }) async {
-    state = state.copyWith(isLoading: true, error: null);
+    state = state.copyWith(isLoading: true, clearError: true);
     try {
       final response = await _api.post(
         '/auth/login',

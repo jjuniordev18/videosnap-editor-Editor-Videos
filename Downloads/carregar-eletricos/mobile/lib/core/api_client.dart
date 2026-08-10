@@ -38,6 +38,7 @@ class ApiClient {
     handler.next(DioException(
       requestOptions: err.requestOptions,
       error: message,
+      message: message,
       type: err.type,
       response: err.response,
     ));

@@ -9,7 +9,7 @@ class MapState {
   final double? minPowerFilter;
   final bool? freeOnlyFilter;
 
-  MapState({
+  const MapState({
     this.stations = const [],
     this.selectedStation,
     this.isLoading = false,
@@ -25,20 +25,26 @@ class MapState {
     String? connectorFilter,
     double? minPowerFilter,
     bool? freeOnlyFilter,
+    bool clearConnectorFilter = false,
+    bool clearMinPowerFilter = false,
+    bool clearFreeOnlyFilter = false,
   }) {
     return MapState(
       stations: stations ?? this.stations,
       selectedStation: selectedStation ?? this.selectedStation,
       isLoading: isLoading ?? this.isLoading,
-      connectorFilter: connectorFilter ?? this.connectorFilter,
-      minPowerFilter: minPowerFilter ?? this.minPowerFilter,
-      freeOnlyFilter: freeOnlyFilter ?? this.freeOnlyFilter,
+      connectorFilter:
+          clearConnectorFilter ? null : (connectorFilter ?? this.connectorFilter),
+      minPowerFilter:
+          clearMinPowerFilter ? null : (minPowerFilter ?? this.minPowerFilter),
+      freeOnlyFilter:
+          clearFreeOnlyFilter ? null : (freeOnlyFilter ?? this.freeOnlyFilter),
     );
   }
 }
 
 class MapStateNotifier extends StateNotifier<MapState> {
-  MapStateNotifier() : super(MapState());
+  MapStateNotifier() : super(const MapState());
 
   void setStations(List<Station> stations) {
     state = state.copyWith(stations: stations);
@@ -53,22 +59,31 @@ class MapStateNotifier extends StateNotifier<MapState> {
   }
 
   void setConnectorFilter(String? connector) {
-    state = state.copyWith(connectorFilter: connector);
+    state = state.copyWith(
+      connectorFilter: connector,
+      clearConnectorFilter: connector == null,
+    );
   }
 
   void setMinPowerFilter(double? minPower) {
-    state = state.copyWith(minPowerFilter: minPower);
+    state = state.copyWith(
+      minPowerFilter: minPower,
+      clearMinPowerFilter: minPower == null,
+    );
   }
 
   void setFreeOnlyFilter(bool? freeOnly) {
-    state = state.copyWith(freeOnlyFilter: freeOnly);
+    state = state.copyWith(
+      freeOnlyFilter: freeOnly,
+      clearFreeOnlyFilter: freeOnly == null,
+    );
   }
 
   void clearFilters() {
     state = state.copyWith(
-      connectorFilter: null,
-      minPowerFilter: null,
-      freeOnlyFilter: null,
+      clearConnectorFilter: true,
+      clearMinPowerFilter: true,
+      clearFreeOnlyFilter: true,
     );
   }
 }

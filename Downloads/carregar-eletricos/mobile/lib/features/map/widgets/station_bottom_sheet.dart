@@ -33,7 +33,7 @@ class _StationBottomSheetState extends ConsumerState<StationBottomSheet> {
 
   void _toggleFavorite() async {
     await _cache.toggleFavorite(widget.station.id);
-    setState(() => _isFavorite = !_isFavorite);
+    if (mounted) setState(() => _isFavorite = !_isFavorite);
   }
 
   void _shareStation() {

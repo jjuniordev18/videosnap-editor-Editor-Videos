@@ -40,17 +40,16 @@ class _StationDetailScreenState extends ConsumerState<StationDetailScreen> {
 
   void _toggleFavorite() async {
     await _cache.toggleFavorite(_station.id);
+    if (!mounted) return;
     setState(() => _isFavorite = !_isFavorite);
-    if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            _isFavorite ? 'Adicionado aos favoritos' : 'Removido dos favoritos',
-          ),
-          duration: const Duration(seconds: 1),
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          _isFavorite ? 'Adicionado aos favoritos' : 'Removido dos favoritos',
         ),
-      );
-    }
+        duration: const Duration(seconds: 1),
+      ),
+    );
   }
 
   Future<void> _openRoute() async {

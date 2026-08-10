@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -6,7 +7,6 @@ import '../../core/constants.dart';
 import '../../core/cache_service.dart';
 import '../../core/location_service.dart';
 import '../../core/theme.dart';
-import '../../core/widgets/skeleton_loader.dart';
 import '../../core/widgets/friendly_error.dart';
 import '../stations/station_model.dart';
 import '../stations/station_service.dart';
@@ -32,6 +32,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
   bool _isLoading = true;
   String? _error;
   bool _isOffline = false;
+  Timer? _debounce;
 
   @override
   void initState() {
@@ -39,11 +40,19 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     _initLocation();
   }
 
+  @override
+  void dispose() {
+    _debounce?.cancel();
+    super.dispose();
+  }
+
   Future<void> _initLocation() async {
     final locationConsented = await LocationConsentDialog.showIfNeeded(
       context,
       ref,
     );
+
+    if (!mounted) return;
 
     if (!locationConsented) {
       setState(() {
@@ -58,6 +67,9 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     }
 
     final location = await _locationService.getCurrentLocation();
+
+    if (!mounted) return;
+
     setState(() {
       _currentPosition = location ?? const LatLng(
         AppConstants.defaultLat,
@@ -75,10 +87,8 @@ class _MapScreenState extends ConsumerState<MapScreen> {
   Future<void> _loadStations() async {
     if (_currentPosition == null) return;
 
-    setState(() {
-      ref.read(mapStateProvider.notifier).setLoading(true);
-      _error = null;
-    });
+    ref.read(mapStateProvider.notifier).setLoading(true);
+    if (mounted) setState(() => _error = null);
 
     try {
       final stationService = ref.read(stationServiceProvider);
@@ -88,12 +98,15 @@ class _MapScreenState extends ConsumerState<MapScreen> {
         limit: 50,
       );
 
+      if (!mounted) return;
+
       await _cache.cacheStations(stations);
       setState(() => _isOffline = false);
 
       _applyFilters(stations);
     } catch (e) {
-      // Tentar usar cache
+      if (!mounted) return;
+
       final cached = _cache.getCachedStations();
       if (cached != null && cached.isNotEmpty) {
         setState(() {
@@ -194,9 +207,11 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                     initialZoom: AppConstants.defaultZoom,
                     onTap: _onMapTap,
                     onPositionChanged: (position, hasGesture) {
-                      if (hasGesture) {
+                      if (!hasGesture) return;
+                      _debounce?.cancel();
+                      _debounce = Timer(const Duration(milliseconds: 500), () {
                         _loadStations();
-                      }
+                      });
                     },
                   ),
                   children: [
@@ -386,6 +401,19 @@ class _MapScreenState extends ConsumerState<MapScreen> {
         }
       }
 
+      // Recalcular centro como media de todas as estacoes
+      if (cluster.stations.length > 1) {
+        final avgLat = cluster.stations
+            .map((s) => s.latitude)
+            .reduce((a, b) => a + b) /
+            cluster.stations.length;
+        final avgLng = cluster.stations
+            .map((s) => s.longitude)
+            .reduce((a, b) => a + b) /
+            cluster.stations.length;
+        cluster.center = LatLng(avgLat, avgLng);
+      }
+
       assigned[i] = true;
       clusters.add(cluster);
     }
@@ -449,7 +477,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
 }
 
 class _Cluster {
-  final LatLng center;
+  LatLng center;
   final List<Station> stations;
 
   _Cluster({required this.center, required this.stations});
