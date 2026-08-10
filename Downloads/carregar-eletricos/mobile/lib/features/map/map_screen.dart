@@ -79,7 +79,11 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     });
 
     if (location != null) {
-      _mapController.move(location, AppConstants.defaultZoom);
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          _mapController.move(location, AppConstants.defaultZoom);
+        }
+      });
     }
     _loadStations();
   }
