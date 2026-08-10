@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../../core/theme.dart';
 
 class PrivacyPolicyScreen extends StatelessWidget {
   const PrivacyPolicyScreen({super.key});
@@ -16,80 +15,93 @@ class PrivacyPolicyScreen extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Politica de Privacidade - ChargeMap Brasil',
-              style: TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-              ),
+              'Politica de Privacidade',
+              style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
             ),
-            SizedBox(height: 8),
+            SizedBox(height: 4),
+            Text(
+              'ChargeMap Brasil',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
+            ),
+            SizedBox(height: 4),
             Text(
               'Ultima atualizacao: 10 de agosto de 2026',
-              style: TextStyle(color: Colors.grey),
+              style: TextStyle(color: Colors.grey, fontSize: 13),
             ),
             SizedBox(height: 24),
             _Section(
               title: '1. Dados Coletados',
               body:
-                  'Coletamos apenas os dados necessarios para o funcionamento do aplicativo:\n\n'
-                  '- Nome e e-mail (cadastro)\n'
+                  'Coletamos apenas os dados estritamente necessarios:\n\n'
+                  '- Nome completo (obrigatorio)\n'
+                  '- E-mail (obrigatorio)\n'
+                  '- Senha (obrigatoria, armazenada com hash bcrypt)\n'
                   '- Telefone (opcional)\n'
-                  '- Localizacao (somente com permissao explicita)\n'
-                  '- Avaliacoes e reports publicados por voce',
+                  '- Localizacao GPS (opcional, com permissao explicita)\n'
+                  '- Avaliacoes, reports e fotos (opcionais, enviados por voce)\n\n'
+                  'Nao coletamos dados sensiveis (saude, biometricos, financeiros).',
             ),
             _Section(
-              title: '2. Uso dos Dados',
+              title: '2. Finalidade',
               body:
                   'Seus dados sao utilizados para:\n\n'
                   '- Autenticacao e gestao da sua conta\n'
-                  '- Exibicao de estacoes de carregamento proximas\n'
-                  '- Exibicao das suas avaliacoes e reports\n'
-                  '- Melhoria do servico',
+                  '- Exibir estacoes de carregamento proximas\n'
+                  '- Publicar suas avaliacoes e reports\n'
+                  '- Melhorar o servico (dados agregados, nao identificaveis)\n\n'
+                  'Seus dados NUNCA serao vendidos ou compartilhados com terceiros para fins comerciais.',
             ),
             _Section(
-              title: '3. Compartilhamento',
+              title: '3. Base Legal',
               body:
-                  'Nao compartilhamos seus dados pessoais com terceiros, '
-                  'exceto quando exigido por lei ou por ordem judicial.',
+                  '- Consentimento: autorizacao para localizacao e conteudo enviado\n'
+                  '- Execucao de contrato: fornecimento do servico solicitado\n'
+                  '- Legitimo interesse: prevencao de fraudes e seguranca',
             ),
             _Section(
-              title: '4. Armazenamento',
+              title: '4. Compartilhamento',
               body:
-                  'Seus dados sao armazenados em servidores seguros (Supabase) '
-                  'e criptografados. Senhas sao armazenadas com hash bcrypt.',
+                  'Nao vendemos, alugamos ou compartilhamos seus dados pessoais, '
+                  'exceto por exigencia legal ou ordem judicial.',
             ),
             _Section(
-              title: '5. Seus Direitos (LGPD)',
+              title: '5. Armazenamento e Seguranca',
+              body:
+                  '- Senhas com hash bcrypt (nunca em texto plano)\n'
+                  '- Tokens JWT com expiracao curta (15 minutos)\n'
+                  '- Conexao HTTPS obrigatoria\n'
+                  '- Rate limiting para prevenir abusos\n'
+                  '- Dados mantidos enquanto sua conta estiver ativa',
+            ),
+            _Section(
+              title: '6. Seus Direitos (LGPD)',
               body:
                   'Voce tem direito a:\n\n'
                   '- Acessar seus dados pessoais\n'
                   '- Corrigir dados incorretos\n'
                   '- Excluir sua conta e dados permanentemente\n'
                   '- Revogar consentimentos a qualquer momento\n'
-                  '- Solicitar portabilidade dos dados',
+                  '- Solicitar portabilidade dos dados\n\n'
+                  'Para exercer seus direitos: privacidade@chargemap.com.br',
             ),
             _Section(
-              title: '6. Localizacao',
+              title: '7. Localizacao',
               body:
-                  'A localizacao e usada apenas para mostrar estacoes proximas '
-                  'e NUNCA e compartilhada com terceiros. Voce pode desativar '
-                  'o acesso a localizacao a qualquer momento nas configuracoes '
-                  'do seu dispositivo.',
+                  'A localizacao e opcional e so e solicitada com sua autorizacao '
+                  'explicita. E usada apenas para mostrar estacoes proximas e '
+                  'NAO e compartilhada com terceiros. Voce pode revogar o acesso '
+                  'a qualquer momento nas configuracoes do seu dispositivo.',
             ),
             _Section(
-              title: '7. Seguranca',
+              title: '8. Menores de Idade',
               body:
-                  'Adotamos medidas de seguranca para proteger seus dados:\n\n'
-                  '- Senhas com hash bcrypt (nunca em texto plano)\n'
-                  '- Tokens JWT com expiracao curta\n'
-                  '- Conexao HTTPS obrigatoria\n'
-                  '- Rate limiting para prevenir abusos',
+                  'O ChargeMap e destinado a maiores de 16 anos. Nao coletamos '
+                  'intencionalmente dados de menores.',
             ),
             _Section(
-              title: '8. Contato',
+              title: '9. Contato',
               body:
-                  'Em caso de duvidas sobre esta politica, entre em contato '
-                  'atraves do e-mail: privacidade@chargemap.com.br',
+                  'Duvidas ou solicitacoes: privacidade@chargemap.com.br',
             ),
             SizedBox(height: 32),
           ],
@@ -108,24 +120,18 @@ class _Section extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 24),
+      padding: const EdgeInsets.only(bottom: 20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             title,
-            style: const TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.bold,
-            ),
+            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 6),
           Text(
             body,
-            style: const TextStyle(
-              fontSize: 14,
-              height: 1.6,
-            ),
+            style: const TextStyle(fontSize: 14, height: 1.5),
           ),
         ],
       ),
