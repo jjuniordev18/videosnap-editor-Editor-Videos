@@ -63,7 +63,30 @@ class _MapScreenState extends ConsumerState<MapScreen> {
         limit: 50,
       );
 
-      ref.read(mapStateProvider.notifier).setStations(stations);
+      final mapState = ref.read(mapStateProvider);
+      var filtered = stations;
+
+      if (mapState.connectorFilter != null) {
+        filtered = filtered
+            .where((s) => s.connectors
+                .any((c) => c.tipoConector == mapState.connectorFilter))
+            .toList();
+      }
+
+      if (mapState.minPowerFilter != null) {
+        filtered = filtered
+            .where((s) => s.connectors
+                .any((c) => c.potenciaKw >= mapState.minPowerFilter!))
+            .toList();
+      }
+
+      if (mapState.freeOnlyFilter == true) {
+        filtered = filtered
+            .where((s) => s.connectors.any((c) => !c.pago))
+            .toList();
+      }
+
+      ref.read(mapStateProvider.notifier).setStations(filtered);
     } catch (e) {
       setState(() {
         _error = e.toString();
@@ -86,12 +109,13 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     );
   }
 
-  void _showFilters() {
-    showModalBottomSheet(
+  void _showFilters() async {
+    await showModalBottomSheet(
       context: context,
       isScrollControlled: true,
       builder: (context) => const FilterBottomSheet(),
     );
+    _loadStations();
   }
 
   @override
