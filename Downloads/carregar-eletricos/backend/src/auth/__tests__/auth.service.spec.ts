@@ -84,6 +84,52 @@ describe("AuthService", () => {
         }),
       ).rejects.toThrow(ConflictException);
     });
+
+    it("deve hashear a senha antes de salvar", async () => {
+      prismaMock.user.findUnique.mockResolvedValue(null);
+      prismaMock.user.create.mockResolvedValue(mockUser);
+
+      await service.register({
+        nome: "Teste",
+        email: "teste@email.com",
+        senha: "senha12345",
+      });
+
+      const createArg = prismaMock.user.create.mock.calls[0][0].data;
+      expect(createArg.senhaHash).not.toBe("senha12345");
+      expect(createArg.senhaHash).toMatch(/^\$2[aby]?\$/);
+      const validHash = await bcrypt.compare("senha12345", createArg.senhaHash);
+      expect(validHash).toBe(true);
+    });
+
+    it("deve definir tipo como comum por padrao", async () => {
+      prismaMock.user.findUnique.mockResolvedValue(null);
+      prismaMock.user.create.mockResolvedValue(mockUser);
+
+      await service.register({
+        nome: "Teste",
+        email: "teste@email.com",
+        senha: "senha12345",
+      });
+
+      const createArg = prismaMock.user.create.mock.calls[0][0].data;
+      expect(createArg.tipo).toBe("comum");
+    });
+
+    it("deve aceitar tipo operador no registro", async () => {
+      prismaMock.user.findUnique.mockResolvedValue(null);
+      prismaMock.user.create.mockResolvedValue(mockUser);
+
+      await service.register({
+        nome: "Operador",
+        email: "op@email.com",
+        senha: "senha12345",
+        tipo: "operador",
+      });
+
+      const createArg = prismaMock.user.create.mock.calls[0][0].data;
+      expect(createArg.tipo).toBe("operador");
+    });
   });
 
   describe("login", () => {

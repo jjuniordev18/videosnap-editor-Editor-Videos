@@ -1,8 +1,57 @@
 import { Test, TestingModule } from "@nestjs/testing";
-import { StationsService } from "../stations.service";
+import { StationsService, haversine } from "../stations.service";
 import { PrismaService } from "../../prisma/prisma.service";
 import { ReviewsService } from "../../reviews/reviews.service";
 import { NotFoundException } from "@nestjs/common";
+
+describe("haversine formula", () => {
+  it("SP para RJ deve ser ~360km", () => {
+    const sp = { lat: -23.5505, lng: -46.6333 };
+    const rj = { lat: -22.9068, lng: -43.1729 };
+    const distance = haversine(sp.lat, sp.lng, rj.lat, rj.lng);
+    expect(distance).toBeGreaterThan(350000);
+    expect(distance).toBeLessThan(370000);
+  });
+
+  it("SP para Curitiba deve ser ~339km", () => {
+    const sp = { lat: -23.5505, lng: -46.6333 };
+    const curitiba = { lat: -25.4284, lng: -49.2733 };
+    const distance = haversine(sp.lat, sp.lng, curitiba.lat, curitiba.lng);
+    expect(distance).toBeGreaterThan(335000);
+    expect(distance).toBeLessThan(345000);
+  });
+
+  it("SP para Belo Horizonte deve ser ~491km", () => {
+    const sp = { lat: -23.5505, lng: -46.6333 };
+    const bh = { lat: -19.9167, lng: -43.9345 };
+    const distance = haversine(sp.lat, sp.lng, bh.lat, bh.lng);
+    expect(distance).toBeGreaterThan(485000);
+    expect(distance).toBeLessThan(500000);
+  });
+
+  it("mesmo ponto deve retornar 0", () => {
+    const distance = haversine(-23.5505, -46.6333, -23.5505, -46.6333);
+    expect(distance).toBe(0);
+  });
+
+  it("pontos muito proximos devem ter poucos metros", () => {
+    const distance = haversine(-23.5505, -46.6333, -23.5506, -46.6334);
+    expect(distance).toBeGreaterThan(0);
+    expect(distance).toBeLessThan(200);
+  });
+
+  it("eixo Norte-Sul deve funcionar corretamente", () => {
+    const distance = haversine(0, 0, 1, 0);
+    expect(distance).toBeGreaterThan(110000);
+    expect(distance).toBeLessThan(112000);
+  });
+
+  it("eixo Leste-Oeste deve funcionar corretamente", () => {
+    const distance = haversine(0, 0, 0, 1);
+    expect(distance).toBeGreaterThan(110000);
+    expect(distance).toBeLessThan(112000);
+  });
+});
 
 describe("StationsService", () => {
   let service: StationsService;
