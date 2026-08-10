@@ -35,10 +35,10 @@ class AppConstants {
   static const String refreshTokenKey = 'refresh_token';
   static const String userKey = 'user_data';
 
-  // Mapa
-  static const double defaultLat = -23.5505;
-  static const double defaultLng = -46.6333;
+  // Mapa - Parauapebas PA como padrao
+  static const double defaultLat = -6.0671;
+  static const double defaultLng = -49.4047;
   static const double defaultZoom = 13.0;
   static const double clusterZoomThreshold = 12.0;
-  static const double searchRadiusMeters = 10000;
+  static const double searchRadiusMeters = 50000;
 }
