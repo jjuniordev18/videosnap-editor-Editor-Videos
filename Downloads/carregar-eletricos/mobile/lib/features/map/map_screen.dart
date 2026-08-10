@@ -16,6 +16,7 @@ import 'map_controller.dart';
 import 'widgets/station_marker.dart';
 import 'widgets/station_bottom_sheet.dart';
 import 'widgets/filter_bottom_sheet.dart';
+import 'widgets/add_station_bottom_sheet.dart';
 
 class MapScreen extends ConsumerStatefulWidget {
   const MapScreen({super.key});
@@ -162,6 +163,14 @@ class _MapScreenState extends ConsumerState<MapScreen> {
 
   void _onMapTap(TapPosition tapPosition, LatLng latLng) {
     ref.read(mapStateProvider.notifier).selectStation(null);
+    ref.read(mapStateProvider.notifier).setPendingMarker(latLng);
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      builder: (context) => AddStationBottomSheet(position: latLng),
+    ).then((_) {
+      ref.read(mapStateProvider.notifier).setPendingMarker(null);
+    });
   }
 
   void _onMarkerTap(Station station) {
@@ -214,6 +223,8 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                       AppConstants.defaultLng,
                     ),
                     initialZoom: AppConstants.defaultZoom,
+                    minZoom: 3,
+                    maxZoom: 18,
                     onTap: _onMapTap,
                     onPositionChanged: (position, hasGesture) {
                       if (!hasGesture) return;
@@ -233,6 +244,38 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                     MarkerLayer(
                       markers: _buildMarkers(mapState.stations),
                     ),
+                    if (mapState.pendingMarkerPosition != null)
+                      MarkerLayer(
+                        markers: [
+                          Marker(
+                            point: mapState.pendingMarkerPosition!,
+                            width: 50,
+                            height: 50,
+                            child: GestureDetector(
+                              onTap: () {},
+                              child: Container(
+                                decoration: BoxDecoration(
+                                  color: Colors.green,
+                                  shape: BoxShape.circle,
+                                  border: Border.all(color: Colors.white, width: 3),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: Colors.black.withValues(alpha: 0.3),
+                                      blurRadius: 6,
+                                      offset: const Offset(0, 3),
+                                    ),
+                                  ],
+                                ),
+                                child: const Icon(
+                                  Icons.add_location,
+                                  color: Colors.white,
+                                  size: 28,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
                     if (_currentPosition != null)
                       MarkerLayer(
                         markers: [
@@ -336,6 +379,32 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                       _buildMapButton(
                         icon: Icons.filter_list,
                         onTap: _showFilters,
+                      ),
+                      const SizedBox(height: 8),
+                      _buildMapButton(
+                        icon: Icons.add,
+                        onTap: () {
+                          if (_mapReady) {
+                            final currentZoom = _mapController.camera.zoom;
+                            _mapController.move(
+                              _mapController.camera.center,
+                              (currentZoom + 1).clamp(3.0, 18.0),
+                            );
+                          }
+                        },
+                      ),
+                      const SizedBox(height: 8),
+                      _buildMapButton(
+                        icon: Icons.remove,
+                        onTap: () {
+                          if (_mapReady) {
+                            final currentZoom = _mapController.camera.zoom;
+                            _mapController.move(
+                              _mapController.camera.center,
+                              (currentZoom - 1).clamp(3.0, 18.0),
+                            );
+                          }
+                        },
                       ),
                       const SizedBox(height: 8),
                       _buildMapButton(

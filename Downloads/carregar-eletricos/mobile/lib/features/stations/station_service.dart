@@ -92,4 +92,38 @@ class StationService {
       throw Exception(e.message ?? 'Erro ao buscar estacoes');
     }
   }
+
+  Future<Station> createStation({
+    required String nome,
+    required String endereco,
+    required String cidade,
+    required String estado,
+    String cep = '',
+    required double latitude,
+    required double longitude,
+    String tipoLocal = 'comercial',
+    String acesso = 'publico',
+    String horarioFunc = '24h',
+    required List<Map<String, dynamic>> connectors,
+  }) async {
+    try {
+      final response = await _api.post('/stations', data: {
+        'nome': nome,
+        'endereco': endereco,
+        'cidade': cidade,
+        'estado': estado,
+        'cep': cep,
+        'latitude': latitude,
+        'longitude': longitude,
+        'tipoLocal': tipoLocal,
+        'acesso': acesso,
+        'horarioFunc': horarioFunc,
+        'fonteDado': 'cadastro_manual',
+        'connectors': connectors,
+      });
+      return Station.fromJson(response.data);
+    } on DioException catch (e) {
+      throw Exception(e.message ?? 'Erro ao criar estacao');
+    }
+  }
 }

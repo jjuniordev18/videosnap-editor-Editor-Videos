@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:latlong2/latlong.dart';
 import '../stations/station_model.dart';
 
 class MapState {
@@ -8,6 +9,7 @@ class MapState {
   final String? connectorFilter;
   final double? minPowerFilter;
   final bool? freeOnlyFilter;
+  final LatLng? pendingMarkerPosition;
 
   const MapState({
     this.stations = const [],
@@ -16,6 +18,7 @@ class MapState {
     this.connectorFilter,
     this.minPowerFilter,
     this.freeOnlyFilter,
+    this.pendingMarkerPosition,
   });
 
   MapState copyWith({
@@ -28,6 +31,8 @@ class MapState {
     bool clearConnectorFilter = false,
     bool clearMinPowerFilter = false,
     bool clearFreeOnlyFilter = false,
+    LatLng? pendingMarkerPosition,
+    bool clearPendingMarker = false,
   }) {
     return MapState(
       stations: stations ?? this.stations,
@@ -39,6 +44,8 @@ class MapState {
           clearMinPowerFilter ? null : (minPowerFilter ?? this.minPowerFilter),
       freeOnlyFilter:
           clearFreeOnlyFilter ? null : (freeOnlyFilter ?? this.freeOnlyFilter),
+      pendingMarkerPosition:
+          clearPendingMarker ? null : (pendingMarkerPosition ?? this.pendingMarkerPosition),
     );
   }
 }
@@ -84,6 +91,13 @@ class MapStateNotifier extends StateNotifier<MapState> {
       clearConnectorFilter: true,
       clearMinPowerFilter: true,
       clearFreeOnlyFilter: true,
+    );
+  }
+
+  void setPendingMarker(LatLng? position) {
+    state = state.copyWith(
+      pendingMarkerPosition: position,
+      clearPendingMarker: position == null,
     );
   }
 }
