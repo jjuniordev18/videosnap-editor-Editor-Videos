@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'constants.dart';
 
@@ -74,28 +75,25 @@ class ApiClient {
 
   Dio get dio => _dio;
 
-  // GET
   Future<Response> get(String path, {Map<String, dynamic>? queryParameters}) {
     return _dio.get(path, queryParameters: queryParameters);
   }
 
-  // POST
   Future<Response> post(String path, {dynamic data}) {
     return _dio.post(path, data: data);
   }
 
-  // PUT
   Future<Response> put(String path, {dynamic data}) {
     return _dio.put(path, data: data);
   }
 
-  // PATCH
   Future<Response> patch(String path, {dynamic data}) {
     return _dio.patch(path, data: data);
   }
 
-  // DELETE
   Future<Response> delete(String path) {
     return _dio.delete(path);
   }
 }
+
+final apiClientProvider = Provider<ApiClient>((ref) => ApiClient());

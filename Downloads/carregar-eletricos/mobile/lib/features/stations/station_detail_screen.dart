@@ -6,7 +6,6 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../core/theme.dart';
 import '../auth/auth_service.dart';
 import '../stations/station_model.dart';
-import '../stations/station_service.dart';
 import '../reviews/review_screen.dart';
 import '../reports/report_screen.dart';
 
@@ -395,10 +394,9 @@ class _StationDetailScreenState extends ConsumerState<StationDetailScreen> {
   }
 
   void _shareStation() {
-    final text = '${_station.nome}\n'
-        '${_station.endereco}\n'
-        '${_station.cidade}, ${_station.estado}\n'
-        'https://maps.google.com/?q=${_station.latitude},${_station.longitude}';
+    final url = Uri.parse(
+        'https://maps.google.com/?q=${_station.latitude},${_station.longitude}');
+    launchUrl(url);
     // Implementar share
   }
 }

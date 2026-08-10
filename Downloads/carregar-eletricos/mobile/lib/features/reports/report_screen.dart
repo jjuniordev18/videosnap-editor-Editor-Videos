@@ -180,7 +180,6 @@ class _ReportScreenState extends ConsumerState<ReportScreen> {
   Widget _buildReportOptions() {
     return Column(
       children: ReportType.values.map((type) {
-        final isSelected = _selectedType == type;
         return RadioListTile<ReportType>(
           title: Text(type.label),
           value: type,

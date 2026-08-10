@@ -1,9 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../core/api_client.dart';
+import '../../core/api_client.dart';
 import 'station_model.dart';
-
-final apiClientProvider = Provider<ApiClient>((ref) => ApiClient());
 
 final stationServiceProvider = Provider<StationService>((ref) {
   return StationService(ref.read(apiClientProvider));

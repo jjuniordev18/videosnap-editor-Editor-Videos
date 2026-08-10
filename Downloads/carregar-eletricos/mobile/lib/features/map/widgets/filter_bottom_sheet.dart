@@ -144,7 +144,7 @@ class _FilterBottomSheetState extends ConsumerState<FilterBottomSheet> {
                 _selectedFreeOnly = value ? true : null;
               });
             },
-            activeColor: AppTheme.primaryColor,
+            activeThumbColor: AppTheme.primaryColor,
           ),
           const SizedBox(height: 16),
           SizedBox(

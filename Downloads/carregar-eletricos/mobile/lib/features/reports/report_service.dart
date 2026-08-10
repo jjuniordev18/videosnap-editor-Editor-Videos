@@ -1,7 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/api_client.dart';
-import '../stations/station_model.dart';
 
 enum ReportType {
   dadosDesatualizados('Dados desatualizados'),

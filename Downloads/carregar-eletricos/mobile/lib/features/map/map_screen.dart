@@ -221,7 +221,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
 
   List<Marker> _buildClusterMarkers(List<Station> stations) {
     final clusters = <_Cluster>[];
-    final assigned = <bool>.filled(stations.length, false);
+    final assigned = List<bool>.filled(stations.length, false);
 
     for (var i = 0; i < stations.length; i++) {
       if (assigned[i]) continue;

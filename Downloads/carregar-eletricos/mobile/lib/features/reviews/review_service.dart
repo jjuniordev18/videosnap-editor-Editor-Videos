@@ -2,7 +2,6 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/api_client.dart';
 import '../auth/auth_service.dart';
-import '../stations/station_model.dart';
 
 class ReviewModel {
   final String id;
