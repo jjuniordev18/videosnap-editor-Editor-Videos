@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/theme.dart';
 import '../auth/auth_service.dart';
 import '../auth/login_screen.dart';
+import '../lgpd/privacy_policy_screen.dart';
+import '../lgpd/terms_of_use_screen.dart';
 
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
@@ -110,6 +112,24 @@ class ProfileScreen extends ConsumerWidget {
                   icon: Icons.info_outline,
                   title: 'Sobre o App',
                   onTap: () => _showAboutDialog(context),
+                ),
+                _buildMenuItem(
+                  icon: Icons.privacy_tip_outlined,
+                  title: 'Politica de Privacidade',
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => const PrivacyPolicyScreen(),
+                    ),
+                  ),
+                ),
+                _buildMenuItem(
+                  icon: Icons.description_outlined,
+                  title: 'Termos de Uso',
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => const TermsOfUseScreen(),
+                    ),
+                  ),
                 ),
               ],
             ),

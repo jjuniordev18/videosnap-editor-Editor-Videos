@@ -7,6 +7,7 @@ import '../../core/location_service.dart';
 import '../../core/theme.dart';
 import '../stations/station_model.dart';
 import '../stations/station_service.dart';
+import '../lgpd/location_consent_dialog.dart';
 import 'map_controller.dart';
 import 'widgets/station_marker.dart';
 import 'widgets/station_bottom_sheet.dart';
@@ -33,6 +34,23 @@ class _MapScreenState extends ConsumerState<MapScreen> {
   }
 
   Future<void> _initLocation() async {
+    // Verificar consentimento LGPD antes de acessar localizacao
+    final locationConsented = await LocationConsentDialog.showIfNeeded(
+      context,
+      ref,
+    );
+
+    if (!locationConsented) {
+      setState(() {
+        _currentPosition = const LatLng(
+          AppConstants.defaultLat,
+          AppConstants.defaultLng,
+        );
+        _isLoading = false;
+      });
+      return;
+    }
+
     final location = await _locationService.getCurrentLocation();
     setState(() {
       _currentPosition = location ?? const LatLng(

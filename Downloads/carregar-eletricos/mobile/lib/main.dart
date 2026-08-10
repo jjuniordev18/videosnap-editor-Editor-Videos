@@ -5,6 +5,7 @@ import 'core/constants.dart';
 import 'core/theme.dart';
 import 'features/map/map_screen.dart';
 import 'features/profile/profile_screen.dart';
+import 'features/lgpd/consent_dialog.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -22,9 +23,48 @@ class ChargeMapApp extends StatelessWidget {
     return MaterialApp(
       title: AppConstants.appName,
       theme: AppTheme.lightTheme,
-      home: const MainScreen(),
+      home: const ConsentGate(),
       debugShowCheckedModeBanner: false,
     );
+  }
+}
+
+class ConsentGate extends ConsumerStatefulWidget {
+  const ConsentGate({super.key});
+
+  @override
+  ConsumerState<ConsentGate> createState() => _ConsentGateState();
+}
+
+class _ConsentGateState extends ConsumerState<ConsentGate> {
+  bool _consentChecked = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _checkConsent();
+  }
+
+  Future<void> _checkConsent() async {
+    final accepted = await ConsentDialog.showIfNeeded(context, ref);
+    if (accepted && mounted) {
+      setState(() => _consentChecked = true);
+    } else if (!accepted && mounted) {
+      // Usuario recusou - fecha o app
+      Navigator.of(context).pop();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!_consentChecked) {
+      return const Scaffold(
+        body: Center(
+          child: CircularProgressIndicator(),
+        ),
+      );
+    }
+    return const MainScreen();
   }
 }
 
