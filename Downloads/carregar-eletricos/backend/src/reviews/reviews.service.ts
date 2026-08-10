@@ -28,7 +28,7 @@ export class ReviewsService {
 
       const skip = (page - 1) * limit;
 
-      const [reviews, total] = await Promise.all([
+      const [reviewsRaw, total] = await Promise.all([
         this.prisma.review.findMany({
           where: { stationId },
           include: { user: { select: { id: true, nome: true } } },
@@ -38,6 +38,11 @@ export class ReviewsService {
         }),
         this.prisma.review.count({ where: { stationId } }),
       ]);
+
+      const reviews = reviewsRaw.map((r) => ({
+        ...r,
+        fotoUrls: typeof r.fotoUrls === "string" ? JSON.parse(r.fotoUrls) : r.fotoUrls,
+      }));
 
       return {
         data: reviews,
@@ -82,7 +87,7 @@ export class ReviewsService {
           userId,
           nota: dto.nota,
           comentario: dto.comentario,
-          fotoUrls: dto.fotoUrls || [],
+          fotoUrls: JSON.stringify(dto.fotoUrls || []),
         },
         include: { user: { select: { id: true, nome: true } } },
       });

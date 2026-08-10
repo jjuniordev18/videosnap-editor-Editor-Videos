@@ -13,12 +13,8 @@ import { ReportsModule } from "./reports/reports.module";
     ConfigModule.forRoot({ isGlobal: true }),
     // Rate limiting global: 100 requisicoes por 60 segundos por IP
     ThrottlerModule.forRoot({
-      throttlers: [
-        {
-          ttl: 60000,
-          limit: 100,
-        },
-      ],
+      ttl: 60000,
+      limit: 100,
     }),
     PrismaModule,
     AuthModule,

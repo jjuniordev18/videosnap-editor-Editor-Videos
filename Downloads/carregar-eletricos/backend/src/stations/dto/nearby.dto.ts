@@ -3,9 +3,11 @@ import { Type } from "class-transformer";
 
 export class NearbyDto {
   @IsLatitude()
+  @Type(() => Number)
   lat: number;
 
   @IsLongitude()
+  @Type(() => Number)
   lng: number;
 
   @IsNumber()
