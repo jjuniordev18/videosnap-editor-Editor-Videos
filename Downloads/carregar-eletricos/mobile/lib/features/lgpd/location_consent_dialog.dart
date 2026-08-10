@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'consent_dialog.dart';
-import '../../core/lgpd_service.dart';
 
 class LocationConsentDialog extends ConsumerWidget {
   const LocationConsentDialog({super.key});

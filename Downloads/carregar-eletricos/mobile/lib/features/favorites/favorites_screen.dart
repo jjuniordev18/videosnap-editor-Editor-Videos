@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/cache_service.dart';
 import '../../core/theme.dart';
 import '../stations/station_model.dart';
-import '../stations/station_service.dart';
 import '../stations/station_detail_screen.dart';
 
 class FavoritesScreen extends ConsumerStatefulWidget {

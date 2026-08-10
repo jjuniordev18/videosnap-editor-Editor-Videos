@@ -178,19 +178,21 @@ class _ReportScreenState extends ConsumerState<ReportScreen> {
   }
 
   Widget _buildReportOptions() {
-    return Column(
-      children: ReportType.values.map((type) {
-        return RadioListTile<ReportType>(
-          title: Text(type.label),
-          value: type,
-          groupValue: _selectedType,
-          onChanged: (value) {
-            setState(() => _selectedType = value);
-          },
-          activeColor: AppTheme.errorColor,
-          contentPadding: EdgeInsets.zero,
-        );
-      }).toList(),
+    return RadioGroup<ReportType>(
+      groupValue: _selectedType,
+      onChanged: (value) {
+        setState(() => _selectedType = value);
+      },
+      child: Column(
+        children: ReportType.values.map((type) {
+          return RadioListTile<ReportType>(
+            title: Text(type.label),
+            value: type,
+            activeColor: AppTheme.errorColor,
+            contentPadding: EdgeInsets.zero,
+          );
+        }).toList(),
+      ),
     );
   }
 }
