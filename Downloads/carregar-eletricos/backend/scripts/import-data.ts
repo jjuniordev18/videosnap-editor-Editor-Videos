@@ -106,6 +106,12 @@ function mapStatusType(title?: string): string {
 }
 
 async function fetchOcmData(): Promise<OcmPoi[]> {
+  if (!API_KEY) {
+    console.error("ERRO: OPENCHARGEMAP_API_KEY nao configurada.");
+    console.error("Registre-se em https://openchargemap.org e crie uma chave em 'My Apps'.");
+    console.error("Adicione a chave ao arquivo .env: OPENCHARGEMAP_API_KEY=sua-chave");
+    throw new Error("API key obrigatoria. Veja instrucoes acima.");
+  }
   console.log("Buscando dados da Open Charge Map API...");
   const params = new URLSearchParams({
     countrycode: "BR",
@@ -114,9 +120,7 @@ async function fetchOcmData(): Promise<OcmPoi[]> {
     verbose: "false",
   });
   const headers: Record<string, string> = {};
-  if (API_KEY) {
-    headers["X-API-Key"] = API_KEY;
-  }
+  headers["X-API-Key"] = API_KEY;
   const response = await fetch(`${API_URL}?${params.toString()}`, { headers });
   if (!response.ok) {
     throw new Error(`Erro na API: ${response.status} ${response.statusText}`);

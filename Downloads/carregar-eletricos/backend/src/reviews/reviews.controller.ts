@@ -9,6 +9,7 @@ import {
   Request,
   ParseUUIDPipe,
 } from "@nestjs/common";
+import { Request as ExpressRequest } from "express";
 import { ReviewsService } from "./reviews.service";
 import { CreateReviewDto } from "./dto/create-review.dto";
 import { QueryReviewDto } from "./dto/query-review.dto";
@@ -31,7 +32,7 @@ export class ReviewsController {
   create(
     @Param("stationId", ParseUUIDPipe) stationId: string,
     @Body() dto: CreateReviewDto,
-    @Request() req,
+    @Request() req: ExpressRequest & { user: { id: string } },
   ) {
     return this.reviewsService.create(stationId, req.user.id, dto);
   }

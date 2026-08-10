@@ -10,6 +10,7 @@ import {
   Request,
   ParseUUIDPipe,
 } from "@nestjs/common";
+import { Request as ExpressRequest } from "express";
 import { ReportsService } from "./reports.service";
 import { CreateReportDto } from "./dto/create-report.dto";
 import { QueryReportDto } from "./dto/query-report.dto";
@@ -26,7 +27,7 @@ export class ReportsController {
   create(
     @Param("stationId", ParseUUIDPipe) stationId: string,
     @Body() dto: CreateReportDto,
-    @Request() req,
+    @Request() req: ExpressRequest & { user: { id: string } },
   ) {
     return this.reportsService.create(stationId, req.user.id, dto);
   }
