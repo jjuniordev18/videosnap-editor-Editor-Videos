@@ -8,14 +8,14 @@ class UserModel {
   final String id;
   final String nome;
   final String email;
-  final String role;
+  final String tipo;
   final DateTime createdAt;
 
   UserModel({
     required this.id,
     required this.nome,
     required this.email,
-    required this.role,
+    required this.tipo,
     required this.createdAt,
   });
 
@@ -24,13 +24,13 @@ class UserModel {
       id: json['id'],
       nome: json['nome'] ?? '',
       email: json['email'] ?? '',
-      role: json['role'] ?? 'comum',
-      createdAt: DateTime.parse(json['createdAt']),
+      tipo: json['tipo'] ?? 'comum',
+      createdAt: DateTime.parse(json['criadoEm']),
     );
   }
 
-  bool get isAdmin => role == 'admin';
-  bool get isOperador => role == 'operador' || role == 'admin';
+  bool get isAdmin => tipo == 'admin';
+  bool get isOperador => tipo == 'operador' || tipo == 'admin';
 }
 
 class AuthState {

@@ -68,7 +68,7 @@ describe("AuthService", () => {
       });
 
       expect(result.user).toEqual(mockUser);
-      expect(result.accessToken).toBe("mock-token");
+      expect(result.token).toBe("mock-token");
       expect(result.refreshToken).toBe("mock-token");
       expect(prismaMock.user.create).toHaveBeenCalled();
     });
@@ -96,7 +96,7 @@ describe("AuthService", () => {
       });
 
       expect(result.user.email).toBe(mockUser.email);
-      expect(result.accessToken).toBe("mock-token");
+      expect(result.token).toBe("mock-token");
     });
 
     it("deve lançar erro se usuário não existir", async () => {
@@ -124,7 +124,7 @@ describe("AuthService", () => {
       const result = await service.refresh("valid-refresh-token");
 
       expect(result.user).toEqual(mockUser);
-      expect(result.accessToken).toBe("mock-token");
+      expect(result.token).toBe("mock-token");
     });
 
     it("deve lançar erro com refresh token inválido", async () => {

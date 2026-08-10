@@ -175,7 +175,7 @@ class ProfileScreen extends ConsumerWidget {
                   ? 'Administrador'
                   : user.isOperador
                       ? 'Operador'
-                      : 'Usuario',
+                      : 'Comum',
               style: const TextStyle(
                 color: Colors.white,
                 fontSize: 12,
