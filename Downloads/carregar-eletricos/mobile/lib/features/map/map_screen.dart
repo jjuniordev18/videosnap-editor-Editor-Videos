@@ -3,10 +3,14 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:latlong2/latlong.dart';
 import '../../core/constants.dart';
+import '../../core/cache_service.dart';
 import '../../core/location_service.dart';
 import '../../core/theme.dart';
+import '../../core/widgets/skeleton_loader.dart';
+import '../../core/widgets/friendly_error.dart';
 import '../stations/station_model.dart';
 import '../stations/station_service.dart';
+import '../search/search_screen.dart';
 import '../lgpd/location_consent_dialog.dart';
 import 'map_controller.dart';
 import 'widgets/station_marker.dart';
@@ -23,9 +27,11 @@ class MapScreen extends ConsumerStatefulWidget {
 class _MapScreenState extends ConsumerState<MapScreen> {
   final _mapController = MapController();
   final _locationService = LocationService();
+  final _cache = CacheService();
   LatLng? _currentPosition;
   bool _isLoading = true;
   String? _error;
+  bool _isOffline = false;
 
   @override
   void initState() {
@@ -34,7 +40,6 @@ class _MapScreenState extends ConsumerState<MapScreen> {
   }
 
   Future<void> _initLocation() async {
-    // Verificar consentimento LGPD antes de acessar localizacao
     final locationConsented = await LocationConsentDialog.showIfNeeded(
       context,
       ref,
@@ -48,6 +53,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
         );
         _isLoading = false;
       });
+      _loadStations();
       return;
     }
 
@@ -62,8 +68,8 @@ class _MapScreenState extends ConsumerState<MapScreen> {
 
     if (location != null) {
       _mapController.move(location, AppConstants.defaultZoom);
-      _loadStations();
     }
+    _loadStations();
   }
 
   Future<void> _loadStations() async {
@@ -71,6 +77,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
 
     setState(() {
       ref.read(mapStateProvider.notifier).setLoading(true);
+      _error = null;
     });
 
     try {
@@ -81,37 +88,54 @@ class _MapScreenState extends ConsumerState<MapScreen> {
         limit: 50,
       );
 
-      final mapState = ref.read(mapStateProvider);
-      var filtered = stations;
+      await _cache.cacheStations(stations);
+      setState(() => _isOffline = false);
 
-      if (mapState.connectorFilter != null) {
-        filtered = filtered
-            .where((s) => s.connectors
-                .any((c) => c.tipoConector == mapState.connectorFilter))
-            .toList();
-      }
-
-      if (mapState.minPowerFilter != null) {
-        filtered = filtered
-            .where((s) => s.connectors
-                .any((c) => c.potenciaKw >= mapState.minPowerFilter!))
-            .toList();
-      }
-
-      if (mapState.freeOnlyFilter == true) {
-        filtered = filtered
-            .where((s) => s.connectors.any((c) => !c.pago))
-            .toList();
-      }
-
-      ref.read(mapStateProvider.notifier).setStations(filtered);
+      _applyFilters(stations);
     } catch (e) {
-      setState(() {
-        _error = e.toString();
-      });
+      // Tentar usar cache
+      final cached = _cache.getCachedStations();
+      if (cached != null && cached.isNotEmpty) {
+        setState(() {
+          _isOffline = true;
+          _error = null;
+        });
+        _applyFilters(cached);
+      } else {
+        setState(() {
+          _error = FriendlyErrorWidget.translateError(e);
+        });
+      }
     } finally {
       ref.read(mapStateProvider.notifier).setLoading(false);
     }
+  }
+
+  void _applyFilters(List<Station> stations) {
+    final mapState = ref.read(mapStateProvider);
+    var filtered = stations;
+
+    if (mapState.connectorFilter != null) {
+      filtered = filtered
+          .where((s) => s.connectors
+              .any((c) => c.tipoConector == mapState.connectorFilter))
+          .toList();
+    }
+
+    if (mapState.minPowerFilter != null) {
+      filtered = filtered
+          .where((s) => s.connectors
+              .any((c) => c.potenciaKw >= mapState.minPowerFilter!))
+          .toList();
+    }
+
+    if (mapState.freeOnlyFilter == true) {
+      filtered = filtered
+          .where((s) => s.connectors.any((c) => !c.pago))
+          .toList();
+    }
+
+    ref.read(mapStateProvider.notifier).setStations(filtered);
   }
 
   void _onMapTap(TapPosition tapPosition, LatLng latLng) {
@@ -134,6 +158,21 @@ class _MapScreenState extends ConsumerState<MapScreen> {
       builder: (context) => const FilterBottomSheet(),
     );
     _loadStations();
+  }
+
+  void _openSearch() {
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        fullscreenDialog: true,
+        builder: (_) => SearchScreen(
+          onSelected: (position, label) {
+            _mapController.move(position, 14);
+            _currentPosition = position;
+            _loadStations();
+          },
+        ),
+      ),
+    );
   }
 
   @override
@@ -185,7 +224,37 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                       ),
                   ],
                 ),
-                if (_error != null)
+                if (_isOffline)
+                  Positioned(
+                    top: MediaQuery.of(context).padding.top + 8,
+                    left: 16,
+                    right: 16,
+                    child: Card(
+                      color: Colors.orange.shade100,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 8,
+                        ),
+                        child: Row(
+                          children: [
+                            Icon(Icons.cloud_off, color: Colors.orange.shade700, size: 20),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                'Modo offline - mostrando dados salvos',
+                                style: TextStyle(
+                                  color: Colors.orange.shade900,
+                                  fontSize: 13,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                if (_error != null && !_isOffline)
                   Positioned(
                     top: MediaQuery.of(context).padding.top + 8,
                     left: 16,
@@ -196,13 +265,45 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                         padding: const EdgeInsets.all(12),
                         child: Text(
                           _error!,
-                          style: TextStyle(color: Colors.red.shade900),
+                          style: TextStyle(color: Colors.red.shade900, fontSize: 13),
                         ),
                       ),
                     ),
                   ),
                 Positioned(
                   top: MediaQuery.of(context).padding.top + 8,
+                  left: 16,
+                  right: 16,
+                  child: GestureDetector(
+                    onTap: _openSearch,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(12),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: 0.1),
+                            blurRadius: 8,
+                            offset: const Offset(0, 2),
+                          ),
+                        ],
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(Icons.search, color: Colors.grey.shade500),
+                          const SizedBox(width: 12),
+                          Text(
+                            'Buscar cidade ou endereco...',
+                            style: TextStyle(color: Colors.grey.shade500),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+                Positioned(
+                  top: MediaQuery.of(context).padding.top + 68,
                   right: 16,
                   child: Column(
                     children: [

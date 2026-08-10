@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../core/theme.dart';
+import '../../core/cache_service.dart';
 import '../auth/auth_service.dart';
 import '../stations/station_model.dart';
 import '../reviews/review_screen.dart';
@@ -21,11 +23,34 @@ class StationDetailScreen extends ConsumerStatefulWidget {
 
 class _StationDetailScreenState extends ConsumerState<StationDetailScreen> {
   late Station _station;
+  final _cache = CacheService();
+  bool _isFavorite = false;
 
   @override
   void initState() {
     super.initState();
     _station = widget.station;
+    _initFavorite();
+  }
+
+  Future<void> _initFavorite() async {
+    await _cache.init();
+    setState(() => _isFavorite = _cache.isFavorite(_station.id));
+  }
+
+  void _toggleFavorite() async {
+    await _cache.toggleFavorite(_station.id);
+    setState(() => _isFavorite = !_isFavorite);
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            _isFavorite ? 'Adicionado aos favoritos' : 'Removido dos favoritos',
+          ),
+          duration: const Duration(seconds: 1),
+        ),
+      );
+    }
   }
 
   Future<void> _openRoute() async {
@@ -35,6 +60,27 @@ class _StationDetailScreenState extends ConsumerState<StationDetailScreen> {
     );
     if (await canLaunchUrl(url)) {
       await launchUrl(url, mode: LaunchMode.externalApplication);
+    }
+  }
+
+  void _shareStation() {
+    final text = '${_station.nome}\n'
+        '${_station.endereco}\n'
+        '${_station.cidade}, ${_station.estado}\n'
+        '\n'
+        'Conectores: ${_station.tiposConectores}\n'
+        'Potencia max: ${_station.potenciaMaxima}\n'
+        '\n'
+        'https://maps.google.com/?q=${_station.latitude},${_station.longitude}';
+
+    Clipboard.setData(ClipboardData(text: text));
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Link copiado para a area de transferencia'),
+          duration: Duration(seconds: 2),
+        ),
+      );
     }
   }
 
@@ -80,6 +126,13 @@ class _StationDetailScreenState extends ConsumerState<StationDetailScreen> {
       appBar: AppBar(
         title: Text(_station.nome),
         actions: [
+          IconButton(
+            icon: Icon(
+              _isFavorite ? Icons.favorite : Icons.favorite_border,
+              color: _isFavorite ? Colors.red : Colors.white,
+            ),
+            onPressed: _toggleFavorite,
+          ),
           IconButton(
             icon: const Icon(Icons.share),
             onPressed: _shareStation,
@@ -236,10 +289,7 @@ class _StationDetailScreenState extends ConsumerState<StationDetailScreen> {
       children: [
         const Text(
           'Conectores',
-          style: TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.bold,
-          ),
+          style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
         ),
         const SizedBox(height: 12),
         Wrap(
@@ -271,9 +321,7 @@ class _StationDetailScreenState extends ConsumerState<StationDetailScreen> {
                     children: [
                       Text(
                         connector.tipoConector,
-                        style: const TextStyle(
-                          fontWeight: FontWeight.bold,
-                        ),
+                        style: const TextStyle(fontWeight: FontWeight.bold),
                       ),
                       Text(
                         '${connector.potenciaKw.round()} kW | ${connector.quantidade}x',
@@ -299,10 +347,7 @@ class _StationDetailScreenState extends ConsumerState<StationDetailScreen> {
       children: [
         const Text(
           'Informacoes',
-          style: TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.bold,
-          ),
+          style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
         ),
         const SizedBox(height: 12),
         _buildInfoRow(Icons.access_time, 'Horario', _station.horarioFunc),
@@ -331,19 +376,11 @@ class _StationDetailScreenState extends ConsumerState<StationDetailScreen> {
           Icon(icon, size: 20, color: Colors.grey.shade600),
           const SizedBox(width: 12),
           Expanded(
-            child: Text(
-              label,
-              style: TextStyle(
-                color: Colors.grey.shade600,
-              ),
-            ),
+            child: Text(label, style: TextStyle(color: Colors.grey.shade600)),
           ),
           Text(
             value,
-            style: TextStyle(
-              fontWeight: FontWeight.w500,
-              color: valueColor,
-            ),
+            style: TextStyle(fontWeight: FontWeight.w500, color: valueColor),
           ),
         ],
       ),
@@ -391,12 +428,5 @@ class _StationDetailScreenState extends ConsumerState<StationDetailScreen> {
         ),
       ],
     );
-  }
-
-  void _shareStation() {
-    final url = Uri.parse(
-        'https://maps.google.com/?q=${_station.latitude},${_station.longitude}');
-    launchUrl(url);
-    // Implementar share
   }
 }

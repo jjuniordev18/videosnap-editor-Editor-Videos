@@ -1,16 +1,67 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../../core/theme.dart';
+import '../../../core/cache_service.dart';
 import '../../stations/station_model.dart';
+import '../../stations/station_detail_screen.dart';
 
-class StationBottomSheet extends ConsumerWidget {
+class StationBottomSheet extends ConsumerStatefulWidget {
   final Station station;
 
   const StationBottomSheet({super.key, required this.station});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<StationBottomSheet> createState() => _StationBottomSheetState();
+}
+
+class _StationBottomSheetState extends ConsumerState<StationBottomSheet> {
+  final _cache = CacheService();
+  bool _isFavorite = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _initFavorite();
+  }
+
+  Future<void> _initFavorite() async {
+    await _cache.init();
+    setState(() => _isFavorite = _cache.isFavorite(widget.station.id));
+  }
+
+  void _toggleFavorite() async {
+    await _cache.toggleFavorite(widget.station.id);
+    setState(() => _isFavorite = !_isFavorite);
+  }
+
+  void _shareStation() {
+    final s = widget.station;
+    final text = '${s.nome}\n'
+        '${s.endereco}\n'
+        '${s.cidade}, ${s.estado}\n'
+        '\n'
+        'Conectores: ${s.tiposConectores}\n'
+        'Potencia max: ${s.potenciaMaxima}\n'
+        '\n'
+        'https://maps.google.com/?q=${s.latitude},${s.longitude}';
+
+    Clipboard.setData(ClipboardData(text: text));
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Link copiado'),
+          duration: Duration(seconds: 1),
+        ),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final station = widget.station;
+
     return DraggableScrollableSheet(
       initialChildSize: 0.4,
       minChildSize: 0.2,
@@ -68,6 +119,17 @@ class StationBottomSheet extends ConsumerWidget {
                           ),
                       ],
                     ),
+                  ),
+                  IconButton(
+                    icon: Icon(
+                      _isFavorite ? Icons.favorite : Icons.favorite_border,
+                      color: _isFavorite ? Colors.red : Colors.grey,
+                    ),
+                    onPressed: _toggleFavorite,
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.share, size: 20),
+                    onPressed: _shareStation,
                   ),
                   if (station.mediaNota != null)
                     Container(
@@ -134,18 +196,36 @@ class StationBottomSheet extends ConsumerWidget {
                 ],
               ),
               const SizedBox(height: 16),
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton.icon(
-                  onPressed: () => _openRoute(),
-                  icon: const Icon(Icons.directions),
-                  label: const Text('Tocar Rota'),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppTheme.primaryColor,
-                    foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(vertical: 12),
+              Row(
+                children: [
+                  Expanded(
+                    child: ElevatedButton.icon(
+                      onPressed: _openRoute,
+                      icon: const Icon(Icons.directions),
+                      label: const Text('Tocar Rota'),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppTheme.primaryColor,
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                      ),
+                    ),
                   ),
-                ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: () {
+                        Navigator.of(context).pop();
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => StationDetailScreen(station: station),
+                          ),
+                        );
+                      },
+                      icon: const Icon(Icons.info_outline),
+                      label: const Text('Detalhes'),
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
@@ -185,7 +265,7 @@ class StationBottomSheet extends ConsumerWidget {
   Future<void> _openRoute() async {
     final url = Uri.parse(
       'https://www.google.com/maps/dir/?api=1'
-      '&destination=${station.latitude},${station.longitude}',
+      '&destination=${widget.station.latitude},${widget.station.longitude}',
     );
     if (await canLaunchUrl(url)) {
       await launchUrl(url, mode: LaunchMode.externalApplication);
